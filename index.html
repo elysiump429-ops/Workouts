@@ -246,7 +246,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
     </div>
     <div class="hist" id="hList"></div>
     <details class="card" id="bk" style="margin-top:16px"><summary style="cursor:pointer;font-weight:600;min-height:32px">Backup &amp; restore</summary>
-      <p class="note" style="margin-top:6px">If you are not signed in, your data lives only on this phone. Download a backup now and then (keep it in Google Drive / WhatsApp to yourself) so you never lose it.</p>
+      <p class="note" style="margin-top:6px">Your data lives only on this phone. Download a backup now and then (keep it in Google Drive / WhatsApp to yourself) so you never lose it.</p>
       <div class="row">
         <button class="mini" id="bkDown">Download backup file</button>
         <button class="mini" id="bkPick">Restore from file</button>
@@ -336,7 +336,7 @@ async function persist(kind,id,doc){
   saveLocal();
   if(remote)remote.write(kind,id,doc); // queued offline, synced when back online
   return true}
-const LOCAL_TXT="Works offline. Data is stored on this phone only — sign in with Google to keep it in your account, or use History → Backup & restore.";
+const LOCAL_TXT="Works offline. Data is stored on this phone only — use History → Backup & restore to keep a copy.";
 window.WT={
   setRemote(r){remote=r},
   local:()=>({s:sessions,b:bw,p:prof}),
