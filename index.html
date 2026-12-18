@@ -29,6 +29,12 @@ header{padding-top:max(18px,env(safe-area-inset-top))!important;background:radia
 .top{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 header h1{font-size:clamp(32px,7vw,48px)}
 header p{margin:2px 0 0;color:var(--mute)}
+.acct{display:flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:0;border-radius:99px;padding:6px 16px 6px 6px;min-height:44px;font-weight:600;font-size:15px}
+.acct .g{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;border:1px solid #dadce0}
+.acct.in{background:rgb(255 255 255/.06);color:var(--ink);border:1px solid var(--line)}
+.acct.in .g{background:var(--red);color:#fff;border:0;font-family:"Barlow Condensed";font-size:18px}
+.acct small{display:block;font-weight:500;font-size:12.5px;color:var(--ok);line-height:1.1}
+.right{display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .lvl{display:flex;align-items:center;gap:12px;background:rgb(255 255 255/.04);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
 .lvl b{font-family:"Barlow Condensed";font-size:30px;line-height:1;color:var(--red)}
 .lvl small{display:block;color:var(--mute);font-size:13px}
@@ -143,7 +149,7 @@ path.ln.anim{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1s ease-out f
 canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
 .banner{background:rgb(255 212 59/.08);border:1px solid rgb(255 212 59/.3);color:#ffe28a;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14.5px}
 [hidden]{display:none!important}
-@media(max-width:600px){.days button span{font-size:12px}.kpi b{font-size:28px}.status{margin-left:0;width:100%}.lvl{width:100%}.xpbar{width:100%}.overall{grid-template-columns:1fr;text-align:center;justify-items:center}}
+@media(max-width:600px){.right{width:100%}.acct{justify-content:flex-start}.days button span{font-size:12px}.kpi b{font-size:28px}.status{margin-left:0;width:100%}.lvl{width:100%}.xpbar{width:100%}.overall{grid-template-columns:1fr;text-align:center;justify-items:center}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}path.ln.anim{stroke-dashoffset:0}}
 </style>
 </head>
@@ -151,9 +157,12 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 <header><div class="wrap">
   <div class="top">
     <div><h1>Workout tracker</h1><p>Log every set. Beat last time. Rank up.</p></div>
+    <div class="right">
+    <button class="acct" id="acct" hidden><span class="g" id="acctG"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-5 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg></span><span id="acctTxt">Sign in with Google</span></button>
     <div class="lvl" title="XP comes from total weight lifted (10 kg = 1 XP)">
       <div><small>Level</small><b id="lvlN">1</b></div>
       <div style="flex:1"><small id="lvlTxt">0 XP</small><div class="xpbar"><i id="xpFill" style="width:0"></i></div><small id="streak"></small></div>
+    </div>
     </div>
   </div>
   <nav role="tablist">
@@ -237,7 +246,7 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
     </div>
     <div class="hist" id="hList"></div>
     <details class="card" id="bk" style="margin-top:16px"><summary style="cursor:pointer;font-weight:600;min-height:32px">Backup &amp; restore</summary>
-      <p class="note" style="margin-top:6px">Your data lives only on this phone. Download a backup now and then (keep it in Google Drive / WhatsApp to yourself) so you never lose it.</p>
+      <p class="note" style="margin-top:6px">If you are not signed in, your data lives only on this phone. Download a backup now and then (keep it in Google Drive / WhatsApp to yourself) so you never lose it.</p>
       <div class="row">
         <button class="mini" id="bkDown">Download backup file</button>
         <button class="mini" id="bkPick">Restore from file</button>
@@ -319,14 +328,30 @@ const LS={s:"wt-sessions-v1",b:"wt-bw-v1",p:"wt-prof-v1"};
 const load=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return{}}};
 let sessions=load(LS.s),bw=load(LS.b),prof=Object.assign({sex:"m",goal:null},load(LS.p));
 const saveLocal=()=>{try{localStorage.setItem(LS.s,JSON.stringify(sessions));localStorage.setItem(LS.b,JSON.stringify(bw));localStorage.setItem(LS.p,JSON.stringify(prof))}catch(e){}};
-let dbRef=null,COL=null;
-const paths=()=>({s:COL,b:COL+"/lists/bw",p:COL+"/lists/profile"});
+/* cloud: set by the Firebase module below when signed in */
+let remote=null;
 async function persist(kind,id,doc){
   const store=kind==="s"?sessions:bw;
   if(kind==="p")prof=doc;else if(doc)store[id]=doc;else delete store[id];
   saveLocal();
-  if(dbRef){try{const ref=dbRef.doc(paths()[kind]+"/"+(kind==="p"?"me":id));doc?await ref.set(doc):await ref.delete()}catch(e){toast("Saved on this device only — sync failed");return false}}
+  if(remote)remote.write(kind,id,doc); // queued offline, synced when back online
   return true}
+const LOCAL_TXT="Works offline. Data is stored on this phone only — sign in with Google to keep it in your account, or use History → Backup & restore.";
+window.WT={
+  setRemote(r){remote=r},
+  local:()=>({s:sessions,b:bw,p:prof}),
+  /* apply what the cloud holds; push anything only this phone has */
+  merge(kind,docs,fromCache){
+    if(kind==="p"){if(docs.profile)prof=Object.assign({sex:"m",goal:null},docs.profile);else if(!fromCache&&remote)remote.write("p",null,prof)}
+    else{const local=kind==="s"?sessions:bw,ok=kind==="s"?(v=>v?.date&&v?.day):(v=>v?.date&&v?.kg);
+      const next={};for(const[k,v]of Object.entries(docs))if(ok(v))next[k]=v;
+      if(!fromCache&&remote)for(const k in local)if(!next[k]){next[k]=local[k];remote.write(kind,k,local[k])}
+      if(kind==="s")sessions=next;else bw=next}
+    saveLocal();if(kind==="s"&&sessions[sid()]&&!document.activeElement?.closest?.("#exList,#note"))loadForm();refresh()},
+  clearLocal(){sessions={};bw={};prof={sex:"m",goal:null};saveLocal();try{localStorage.removeItem("wt-draft-v1")}catch(e){}st.form=blankForm(st.day);st.note="";refresh();renderLog()},
+  status(t,note){$("status").textContent=t;$("storeNote").textContent=note||LOCAL_TXT},
+  toast:(t)=>toast(t)
+};
 
 /* ---------- derived data ---------- */
 const sorted=()=>Object.values(sessions).sort((a,b)=>a.date===b.date?(a.day<b.day?-1:1):(a.date<b.date?1:-1));
@@ -583,11 +608,54 @@ function start(){
   else{st.day=pickDay();loadForm()}
   renderLevel();renderLog();snap();
   $("status").textContent="Saved on this phone";
-  $("storeNote").textContent="Works offline. Data is stored on this phone only — use History → Backup & restore to keep a copy.";
+  $("storeNote").textContent=LOCAL_TXT;
   navigator.storage?.persist?.().catch(()=>{});
   if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 start();
+}
+</script>
+<script src="firebase-config.js"></script>
+<script type="module">
+/* Google sign-in + cloud sync (Firebase). Does nothing until firebase-config.js holds a config. */
+const cfg=window.FIREBASE_CONFIG,WT=window.WT,btn=document.getElementById("acct"),txt=document.getElementById("acctTxt"),g=document.getElementById("acctG"),G=g.innerHTML;
+if(cfg&&cfg.apiKey&&WT){
+  btn.hidden=false;
+  const V="https://www.gstatic.com/firebasejs/13.4.0/";
+  let A,F;
+  try{[A,F]=await Promise.all([import(V+"firebase-app.js").then(()=>import(V+"firebase-auth.js")),import(V+"firebase-firestore.js")])}
+  catch(e){txt.textContent="Sign-in needs internet";}
+  if(A&&F){
+    const {initializeApp}=await import(V+"firebase-app.js");
+    const app=initializeApp(cfg),auth=A.getAuth(app);
+    let db;try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.getFirestore(app)}
+    const provider=new A.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});
+    A.getRedirectResult(auth).catch(()=>{});
+    let user=null,unsubs=[],sure=false;
+    const path=(uid,kind,id)=>kind==="s"?["users",uid,"sessions",id]:kind==="b"?["users",uid,"bw",id]:["users",uid,"meta","profile"];
+    btn.onclick=async()=>{
+      if(!user){try{await A.signInWithPopup(auth,provider)}catch(e){const c=e.code||"";
+          if(/popup-blocked|operation-not-supported/.test(c))A.signInWithRedirect(auth,provider);  // installed apps that can't open a popup
+          else if(!/popup-closed-by-user|cancelled-popup-request/.test(c))WT.toast("Sign-in failed: "+(c||e.message))}
+        return}
+      if(!sure){sure=true;txt.innerHTML="";txt.append("Tap again to sign out");setTimeout(()=>{sure=false;show()},4000);return}
+      sure=false;await A.signOut(auth);WT.clearLocal();WT.toast("Signed out. Your data is safe in your Google account.")};
+    function show(){g.innerHTML=G;btn.classList.toggle("in",!!user);txt.textContent="";
+      if(user){const n=(user.displayName||user.email||"You");g.textContent=n.trim()[0].toUpperCase();txt.append(n.split(" ")[0]);const sm=document.createElement("small");sm.textContent="Synced to Google ✓";txt.append(sm)}
+      else txt.textContent="Sign in with Google"}
+    A.onAuthStateChanged(auth,u=>{
+      unsubs.forEach(f=>f());unsubs=[];user=u;show();
+      if(!u){WT.setRemote(null);WT.status("Saved on this phone");return}
+      const uid=u.uid;
+      WT.setRemote({write(kind,id,doc){const ref=F.doc(db,...path(uid,kind,id));(doc?F.setDoc(ref,doc):F.deleteDoc(ref)).catch(e=>WT.toast("Cloud save failed: "+(e.code||e.message)))}});
+      WT.status("Syncing…","Signed in as "+(u.email||u.displayName)+". Your log is saved to your Google account and works offline; it syncs when you're back online.");
+      const sub=(kind,ref)=>unsubs.push(F.onSnapshot(ref,{includeMetadataChanges:false},q=>{
+        const docs={};if(kind==="p"){if(q.exists())docs.profile=q.data()}else q.forEach(d=>{docs[d.id]=d.data()});
+        WT.merge(kind,docs,q.metadata.fromCache);if(!q.metadata.fromCache)WT.status("Synced to Google ✓","Signed in as "+(u.email||u.displayName)+". Your log is saved to your Google account and works offline; it syncs when you're back online.")},
+        e=>{WT.status("Sync error — saving on this phone");WT.toast("Sync error: "+(e.code||e.message))}));
+      sub("s",F.collection(db,"users",uid,"sessions"));sub("b",F.collection(db,"users",uid,"bw"));sub("p",F.doc(db,"users",uid,"meta","profile"));
+    });
+  }
 }
 </script>
 </body>
