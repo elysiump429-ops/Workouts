@@ -267,9 +267,9 @@ canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-in
 <script>
 {
 const PLAN={
-  UA:{name:"Upper A",dow:1,ex:[["DB bench press",3,"6-8"],["T-bar row",3,"8-10"],["Seated machine DB shoulder press",3,"8-10"],["Lat pulldown",3,"10-12"],["Lateral raise",3,"12-15"],["Incline DB curl",2,"10-12"],["Triceps pushdown",2,"10-12"],["Wrist curl",2,"10-15"]]},
+  UA:{name:"Upper A",dow:1,ex:[["DB bench press",3,"6-8"],["T-bar row",3,"8-10"],["Seated machine DB shoulder press",3,"8-10"],["Lat pulldown",3,"10-12"],["Lateral raise",3,"12-15"],["Incline DB curl",2,"10-12"],["Triceps pushdown",2,"10-12"],["Cable wrist curl",2,"10-15"]]},
   LA:{name:"Lower A",dow:2,ex:[["Squat",3,"6-8"],["Romanian deadlift",3,"8-10"],["Leg extension",2,"12-15"],["Lying or seated leg curl",3,"10-12"],["Standing calf raise",3,"10-15"],["Hanging leg raise",2,"10-15"]]},
-  UB:{name:"Upper B",dow:4,ex:[["Incline DB press",3,"8-10"],["Pull-up (or assisted/neutral-grip pulldown)",3,"6-10"],["Seated cable row",3,"10-12"],["Pec fly",2,"12-15"],["Lateral raise",3,"12-20"],["Rear delt fly",2,"12-15"],["Hammer curl",2,"10-12"],["Overhead cable triceps extension",2,"10-12"],["Reverse curl",2,"10-12"]]},
+  UB:{name:"Upper B",dow:4,ex:[["Incline DB press",3,"8-10"],["Pull-up (or assisted/neutral-grip pulldown)",3,"6-10"],["Seated cable row",3,"10-12"],["Pec fly",2,"12-15"],["Lateral raise",3,"12-20"],["Rear delt fly",2,"12-15"],["Hammer curl",2,"10-12"],["Overhead cable triceps extension",2,"10-12"],["Cable reverse curl",2,"10-12"]]},
   LB:{name:"Lower B",dow:5,ex:[["Leg press",3,"8-12"],["Hip thrust",3,"8-12"],["Seated leg curl",3,"10-15"],["Leg extension",2,"12-15"],["Seated calf raise",3,"12-15"],["Cable crunch",2,"12-15"]]}
 };
 /* rank thresholds = best e1RM ÷ body weight to reach Bronze, Silver, Gold, Platinum, Diamond, Champion (men; dumbbell lifts per dumbbell) */
@@ -309,7 +309,7 @@ const TIERS=[["Rookie","#8b93a3"],["Bronze","#d08a4a"],["Silver","#c3cad6"],["Go
 const DB_EX=new Set(["db-bench-press","incline-db-press","seated-machine-db-shoulder-press","lateral-raise","incline-db-curl","hammer-curl","rear-delt-fly"]);
 const COLORS=["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--c5)","var(--c6)"];
 const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-const KEEP={"Leg press":"leg-press-or-hack-squat"};const slug=s=>KEEP[s]||s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const KEEP={"Leg press":"leg-press-or-hack-squat","Cable wrist curl":"wrist-curl","Cable reverse curl":"reverse-curl"};const slug=s=>KEEP[s]||s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const NAMES={};for(const k in PLAN)for(const e of PLAN[k].ex)NAMES[slug(e[0])]=e[0];
 const short=k=>(NAMES[k]||k).replace(/ \(.*\)/,"").replace("Seated machine DB shoulder press","DB shoulder press");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
