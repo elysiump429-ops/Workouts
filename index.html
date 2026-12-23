@@ -542,11 +542,15 @@ const badge=(i,size=64,on=true)=>{const c=on?TIERS[i][1]:"#4f6a88",s=size,h=s/2,
 function lvlOf(){return Math.floor(Math.sqrt(Math.round(Object.values(sessions).reduce((a,s)=>a+volume(s),0)/10)/100))+1}
 function renderStatus(R,avg,oi,body){
   const grp=g=>{const v=Object.entries(R).filter(([k,t])=>t.ready&&STD[k][6]===g);return v.length?v.reduce((a,[,t])=>a+t.i+Math.min(1,t.frac),0)/v.length:0};
-  const st=[["STR",grp("U"),"Upper body"],["VIT",grp("L"),"Legs"],["CORE",grp("C"),"Core"]].map(([n,v,d])=>[n,10+Math.round(v*15),d,v/7]);
-  const n=Object.keys(sessions).length;st.push(["END",10+n,"Workouts done",Math.min(1,n/200)]);
+  // STR/VIT/CORE: 10 + 15 per rank level, capped at 100
+  const st=[["STR",grp("U"),"Upper body"],["VIT",grp("L"),"Legs"],["CORE",grp("C"),"Core"]].map(([n,v,d])=>{const x=Math.min(100,10+Math.round(v*15));return[n,x,d,x/100]});
+  // END: training days in the last 28 days, 16 days = 100
+  const t0=dnum(today()),days=new Set(Object.values(sessions).map(s=>s.date).filter(d=>{const n=dnum(d);return n<=t0&&n>t0-28})).size,end=Math.min(100,Math.round(days/16*100));
+  st.push(["END",end,`${days} of 16 training days in the last 28 days`,end/100]);
   $("statwin").innerHTML=`<div class="qh"><span>STATUS</span><b>LV. ${lvlOf()}</b></div>
    <div class="srow"><div><span>Name</span><input type="text" id="pname" maxlength="24" placeholder="Enter name" aria-label="Player name"></div><div><span>Title</span><strong>${body?TITLES[oi]:"Unawakened"}</strong></div><div><span>Rank</span><strong style="color:${TIERS[oi][1]}">${body?RN(oi):"—"}</strong></div><div><span>Body</span><strong>${body?r1(body)+" kg":"—"}</strong></div></div>
-   <div class="sgrid">${st.map(([n,v,d,f])=>`<div class="stat" title="${d}"><b>${n}</b><div class="prog" style="--tc:var(--glow)"><i data-w="${Math.round(f*100)}"></i></div><em>${v}</em></div>`).join("")}</div>`;
+   <div class="sgrid">${st.map(([n,v,d,f])=>`<div class="stat" title="${d}"><b>${n}</b><div class="prog" style="--tc:var(--glow)"><i data-w="${Math.round(f*100)}"></i></div><em>${v}</em></div>`).join("")}</div>
+   <p class="qw">END: ${Math.min(days,16)}/16 training days in the last 28 days${days>=16?" — maxed out":""}. All stats max out at 100.</p>`;
   const pn=$("pname");pn.value=prof.name||"";pn.onchange=async()=>{await persist("p",null,{...prof,name:pn.value.trim().slice(0,24)})};
 }
 function renderQuest(){
