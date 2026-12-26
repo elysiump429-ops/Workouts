@@ -489,9 +489,9 @@ const TYPES={weights:"Weights",dumbbell:"Dumbbell (one DB)",single:"One side at 
 const PARTS={U:"Upper body",L:"Legs",C:"Core"};
 const mk=(id,name,dow,list)=>({id,name,dow,ex:list.map(([k,sets,reps])=>({k,sets,reps}))});
 const DEFAULT_PLAN=[
-  mk("UA","Upper A",1,[["db-bench-press",3,"6-8"],["t-bar-row",3,"8-10"],["seated-machine-db-shoulder-press",3,"8-10"],["lat-pulldown",3,"10-12"],["lateral-raise",3,"12-15"],["incline-db-curl",2,"10-12"],["triceps-pushdown",2,"10-12"],["wrist-curl",2,"10-15"]]),
+  mk("UA","Upper A",1,[["db-bench-press",3,"6-8"],["t-bar-row",3,"8-10"],["seated-machine-db-shoulder-press",3,"8-10"],["lat-pulldown",3,"10-12"],["lateral-raise",3,"12-15"],["incline-db-curl",2,"10-12"],["triceps-pushdown",2,"10-12"]]),
   mk("LA","Lower A",2,[["squat",3,"6-8"],["romanian-deadlift",3,"8-10"],["leg-extension",2,"12-15"],["seated-leg-curl",3,"10-12"],["standing-calf-raise",3,"10-15"],["hanging-leg-raise",2,"10-15"]]),
-  mk("UB","Upper B",4,[["incline-db-press",3,"8-10"],["pull-up-or-assisted-neutral-grip-pulldown",3,"6-10"],["seated-cable-row",3,"10-12"],["pec-fly",2,"12-15"],["lateral-raise",3,"12-20"],["rear-delt-fly",2,"12-15"],["hammer-curl",2,"10-12"],["overhead-cable-triceps-extension",2,"10-12"],["reverse-curl",2,"10-12"]]),
+  mk("UB","Upper B",4,[["incline-db-press",3,"8-10"],["pull-up-or-assisted-neutral-grip-pulldown",3,"6-10"],["seated-cable-row",3,"10-12"],["pec-fly",2,"12-15"],["lateral-raise",3,"12-20"],["rear-delt-fly",2,"12-15"],["hammer-curl",2,"10-12"],["overhead-cable-triceps-extension",2,"10-12"]]),
   mk("LB","Lower B",5,[["leg-press-or-hack-squat",3,"8-12"],["hip-thrust",3,"8-12"],["seated-leg-curl",3,"10-15"],["leg-extension",2,"12-15"],["standing-calf-raise",3,"12-15"],["cable-crunch",2,"12-15"]])];
 const TIERS=[["E","#8ba3c4"],["D","#5ef2a0"],["C","#3fd0ff"],["B","#a78bfa"],["A","#ffd166"],["S","#ff6b6b"],["SS","#ff4dd8"],["SSS","#fff3a8"]];
 const TITLES=["Awakened Beginner","Iron Initiate","Steel Trainee","Veteran Lifter","Elite Lifter","Apex Lifter","Living Legend","Transcendent"];
@@ -520,7 +520,9 @@ const setUI=async patch=>{await persist("p",null,{...prof,ui:{...ui(),...patch}}
 function applyTheme(){const u=ui(),r=document.documentElement;r.dataset.accent=u.accent;r.dataset.fx=u.fx}
 
 /* ---------- plan + exercise info ---------- */
-const plan=()=>{if(!Array.isArray(prof.plan)||!prof.plan.length)return DEFAULT_PLAN;for(const d of prof.plan)for(const e of d.ex||[])if(ALIAS[e.k]){e.k=ALIAS[e.k];delete e.n}return prof.plan};
+/* plan v2 drops cable wrist curl (Upper A) and cable reverse curl (Upper B); applied once to an edited plan too */
+const plan=()=>{if(!Array.isArray(prof.plan)||!prof.plan.length)return DEFAULT_PLAN;for(const d of prof.plan)for(const e of d.ex||[])if(ALIAS[e.k]){e.k=ALIAS[e.k];delete e.n}
+  if((prof.planV||0)<2){for(const d of prof.plan){if(d.id==="UA")d.ex=d.ex.filter(e=>e.k!=="wrist-curl");if(d.id==="UB")d.ex=d.ex.filter(e=>e.k!=="reverse-curl")}prof.planV=2}return prof.plan};
 const dayOf=id=>plan().find(d=>d.id===id);
 function info(k){const c=CAT[k];if(c)return{name:c[0],type:c[1],part:c[2],std:c[3]};const u=prof.custom?.[k];if(u)return{name:u.name,type:u.type||"weights",part:u.part||"U"};return{name:k,type:"weights",part:"U"}}
 function nameOf(k){for(const d of plan())for(const e of d.ex)if(e.k===k&&e.n)return e.n;return info(k).name}
@@ -821,7 +823,7 @@ $("peSave").onclick=async()=>{
   if(!ed.days.length){toast("Keep at least one day");sfx("err");return}
   for(const d of ed.days){d.name=(d.name||"").trim()||"Day";for(const e of d.ex){e.sets=Math.max(1,Math.min(10,+e.sets||1));e.reps=String(e.reps||"").trim()||"8-12"}}
   for(const k in ed.custom)ed.custom[k].name=(ed.custom[k].name||"").trim()||"Custom exercise";
-  await persist("p",null,{...prof,plan:ed.days,custom:ed.custom});closeSheet("planS");
+  await persist("p",null,{...prof,plan:ed.days,custom:ed.custom,planV:2});closeSheet("planS");
   if(!dayOf(ST.day))ST.day=plan()[0].id;loadForm();refresh();renderLog();toast("Plan saved ✓");sfx("ok")};
 
 /* other training */
