@@ -473,11 +473,14 @@ const CAT={
   "reverse-curl":["Cable reverse curl","weights","U",[.2,.3,.4,.5,.6,.75]],
   "leg-press-or-hack-squat":["Flat leg press","weights","L",[.75,1.1,1.5,2,2.6,3.2]],
   "hip-thrust":["Hip thrust","weights","L",[.75,1,1.5,2,2.5,3]],
-  "seated-leg-curl":["Seated leg curl","weights","L",[.3,.45,.6,.8,1,1.2]],
+  "seated-leg-curl":["Seated machine leg curl","weights","L",[.3,.45,.6,.8,1,1.2]],
   "cable-crunch":["Cable crunch","weights","C",[.4,.6,.8,1,1.25,1.5]],
   "seated-calf-raise":["Seated calf raise","weights","L",[.3,.5,.7,.9,1.2,1.5]]
 };
-const RETIRED=new Set(["seated-calf-raise"]);
+const RETIRED=new Set(["seated-calf-raise","lying-or-seated-leg-curl"]);
+/* exercises merged into another one: old logs are read under the new exercise */
+const ALIAS={"lying-or-seated-leg-curl":"seated-leg-curl"};
+function norm(sx){if(sx?.ex)for(const a in ALIAS)if(sx.ex[a]){const k=ALIAS[a];sx.ex[k]=(sx.ex[k]||[]).concat(sx.ex[a]);delete sx.ex[a]}return sx}
 const GENERIC={U:{weights:[.5,.7,.9,1.1,1.3,1.5],dumbbell:[.1,.15,.2,.25,.3,.36],single:[.08,.12,.16,.2,.25,.3]},
   L:{weights:[.4,.6,.8,1,1.25,1.5],dumbbell:[.15,.22,.3,.4,.5,.6],single:[.2,.3,.4,.5,.65,.8]},
   C:{weights:[.4,.6,.8,1,1.25,1.5],dumbbell:[.1,.15,.2,.25,.3,.36],single:[.1,.15,.2,.25,.3,.36]},
@@ -487,7 +490,7 @@ const PARTS={U:"Upper body",L:"Legs",C:"Core"};
 const mk=(id,name,dow,list)=>({id,name,dow,ex:list.map(([k,sets,reps])=>({k,sets,reps}))});
 const DEFAULT_PLAN=[
   mk("UA","Upper A",1,[["db-bench-press",3,"6-8"],["t-bar-row",3,"8-10"],["seated-machine-db-shoulder-press",3,"8-10"],["lat-pulldown",3,"10-12"],["lateral-raise",3,"12-15"],["incline-db-curl",2,"10-12"],["triceps-pushdown",2,"10-12"],["wrist-curl",2,"10-15"]]),
-  mk("LA","Lower A",2,[["squat",3,"6-8"],["romanian-deadlift",3,"8-10"],["leg-extension",2,"12-15"],["lying-or-seated-leg-curl",3,"10-12"],["standing-calf-raise",3,"10-15"],["hanging-leg-raise",2,"10-15"]]),
+  mk("LA","Lower A",2,[["squat",3,"6-8"],["romanian-deadlift",3,"8-10"],["leg-extension",2,"12-15"],["seated-leg-curl",3,"10-12"],["standing-calf-raise",3,"10-15"],["hanging-leg-raise",2,"10-15"]]),
   mk("UB","Upper B",4,[["incline-db-press",3,"8-10"],["pull-up-or-assisted-neutral-grip-pulldown",3,"6-10"],["seated-cable-row",3,"10-12"],["pec-fly",2,"12-15"],["lateral-raise",3,"12-20"],["rear-delt-fly",2,"12-15"],["hammer-curl",2,"10-12"],["overhead-cable-triceps-extension",2,"10-12"],["reverse-curl",2,"10-12"]]),
   mk("LB","Lower B",5,[["leg-press-or-hack-squat",3,"8-12"],["hip-thrust",3,"8-12"],["seated-leg-curl",3,"10-15"],["leg-extension",2,"12-15"],["standing-calf-raise",3,"12-15"],["cable-crunch",2,"12-15"]])];
 const TIERS=[["E","#8ba3c4"],["D","#5ef2a0"],["C","#3fd0ff"],["B","#a78bfa"],["A","#ffd166"],["S","#ff6b6b"],["SS","#ff4dd8"],["SSS","#fff3a8"]];
@@ -503,6 +506,7 @@ const COLORS=["#3fd0ff","#a78bfa","#ffd166","#5ef2a0","#ff6b9a","#ff9f43"];
 const LS={s:"wt-sessions-v1",b:"wt-bw-v1",p:"wt-prof-v1"};
 const load=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")||{}}catch(e){return{}}};
 let sessions=load(LS.s),bw=load(LS.b),prof=Object.assign({sex:"m",goal:null},load(LS.p));
+for(const k in sessions)norm(sessions[k]);
 const saveLocal=()=>{try{localStorage.setItem(LS.s,JSON.stringify(sessions));localStorage.setItem(LS.b,JSON.stringify(bw));localStorage.setItem(LS.p,JSON.stringify(prof))}catch(e){}};
 let dbRef=null,COL=null;
 const paths=()=>({s:COL,b:COL+"/lists/bw",p:COL+"/lists/profile"});
@@ -516,7 +520,7 @@ const setUI=async patch=>{await persist("p",null,{...prof,ui:{...ui(),...patch}}
 function applyTheme(){const u=ui(),r=document.documentElement;r.dataset.accent=u.accent;r.dataset.fx=u.fx}
 
 /* ---------- plan + exercise info ---------- */
-const plan=()=>Array.isArray(prof.plan)&&prof.plan.length?prof.plan:DEFAULT_PLAN;
+const plan=()=>{if(!Array.isArray(prof.plan)||!prof.plan.length)return DEFAULT_PLAN;for(const d of prof.plan)for(const e of d.ex||[])if(ALIAS[e.k]){e.k=ALIAS[e.k];delete e.n}return prof.plan};
 const dayOf=id=>plan().find(d=>d.id===id);
 function info(k){const c=CAT[k];if(c)return{name:c[0],type:c[1],part:c[2],std:c[3]};const u=prof.custom?.[k];if(u)return{name:u.name,type:u.type||"weights",part:u.part||"U"};return{name:k,type:"weights",part:"U"}}
 function nameOf(k){for(const d of plan())for(const e of d.ex)if(e.k===k&&e.n)return e.n;return info(k).name}
@@ -904,7 +908,7 @@ $("metric").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;metric
 const backup=()=>JSON.stringify({app:"workout-tracker",v:2,exported:new Date().toISOString(),sessions,bw,prof});
 async function restore(txt){let o;try{o=JSON.parse(txt)}catch(e){toast("That isn't a valid backup");return}
   if(!o||o.app!=="workout-tracker"){toast("That isn't a workout tracker backup");return}
-  let n=0,m=0;for(const[k,v]of Object.entries(o.sessions||{}))if(v?.date&&v?.day){await persist("s",k,v);n++}
+  let n=0,m=0;for(const[k,v]of Object.entries(o.sessions||{}))if(v?.date&&v?.day){await persist("s",k,norm(v));n++}
   for(const[k,v]of Object.entries(o.bw||{}))if(v?.date&&v?.kg){await persist("b",k,v);m++}
   if(o.prof)await persist("p",null,Object.assign({sex:"m",goal:null},o.prof));
   applyTheme();loadForm();refresh();toast(`Restored ${n} workouts, ${m} weigh-ins ✓`);sfx("ok")}
@@ -953,7 +957,7 @@ async function connect(){
     dbRef=db;COL="data/users/"+id;const P=paths();let first=true;
     const sub=(path,kind,ok)=>db.collection(path).onSnapshot(q=>{clearTimeout(timer);
       if(q.metadata?.fromCache&&!q.docs.length)return;
-      const remote={};for(const d of q.docs){const v=d.data();if(ok(v))remote[d.id]=v}
+      const remote={};for(const d of q.docs){const v=d.data();if(ok(v))remote[d.id]=kind==="s"?norm(v):v}
       if(kind==="p"){if(remote.me){const loc=prof;prof=Object.assign({sex:"m",goal:null},remote.me);if(!prof.ui&&loc.ui)prof.ui=loc.ui;applyTheme()}else if(!q.metadata?.fromCache)db.doc(P.p+"/me").set(prof).catch(()=>{})}
       else{const local=kind==="s"?sessions:bw;if(!q.metadata?.fromCache)for(const k in local)if(!remote[k]){remote[k]=local[k];db.doc(path+"/"+k).set(local[k]).catch(()=>{})}
         if(kind==="s")sessions=remote;else bw=remote}
